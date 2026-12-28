@@ -911,6 +911,11 @@ func Modules(home string, out io.Writer) error {
 
 // build compiles the tool with the user's modules into a static binary for the containers.
 func build(home string) (string, error) {
+	// The compiler runs in home, so a relative output path would point elsewhere.
+	home, err := filepath.Abs(home)
+	if err != nil {
+		return "", err
+	}
 	out := filepath.Join(home, "bin", "mqttweaver-device")
 	c := exec.Command("go", "build", "-trimpath", "-ldflags", "-s -w", "-o", out, "./cmd/mqttweaver")
 	c.Dir = home
