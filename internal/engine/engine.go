@@ -336,6 +336,9 @@ func (c *Capture) Stop() error {
 		return nil
 	default:
 	}
+	// The kernel hands packets over in blocks and holds a partly filled one for up to
+	// a second. A signal sent earlier would lose the last packets of the run.
+	time.Sleep(1500 * time.Millisecond)
 	syscall.Kill(-c.PID(), syscall.SIGINT)
 	select {
 	case <-c.Ended:
