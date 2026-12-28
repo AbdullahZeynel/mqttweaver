@@ -1,0 +1,13 @@
+# ESP32 firmware written for the connected device (Arduino, PubSubClient).
+# Sources: an article on publishing a blood pressure monitor with a serial port to MQTT (Circuit Cellar, 2023), and the defaults of PubSubClient.
+# network: build settings of the Arduino core for the ESP32 (lwIP); not measured on a device.
+gateway: ESP32 (custom firmware)
+reads:      [any]                                   # custom firmware; none has been published for the devices in library/devices, as far as known
+send:       { when: every-reading, as: json, source: assumed }
+mqtt:       { keepalive: 15s, retain: false, clean_session: true, connection: persistent, source: driver }
+qos:        { value: 0, source: driver }            # PubSubClient publishes with QoS 0 only
+status:     { enabled: false, source: manual }
+reconnect:  { retry: 5s, source: manual }
+buffer:     { seconds: 0, source: manual }
+topic_form: { pattern: "{topic}", source: manual }
+network:    { mac_prefix: "24:0A:C4", mss: 1436, window: 5760, sack: true, timestamps: false, window_scaling: false, ttl: 64, source: driver }

@@ -1,0 +1,46 @@
+# Derived from 40 recordings of the VitalDB dataset (CC BY 4.0), see docs/devices.md.
+# changes: average time between new values (never: fewer than five per operation); usual: usual range in the middle part of an operation.
+device: Dräger Primus anaesthesia machine
+rhythm: { period: 7.01s, p5: 6.45s, p95: 7.62s, double_reads: 0%, source: data }
+gaps: { per_hour: 0.0, longest: 15s, source: data }
+speaks:    { port: RS-232, protocol: MEDIBUS, starts: when-asked, source: manual }   # the interval is set by the computer that polls the machine
+no_value:  { how: field-missing, source: manual }                         # values that cannot be measured are not sent
+commands:  { from_outside: none-found, source: manual }
+messages:
+  measured:
+    after: 0.0s
+    within: 150ms
+    source: data
+    fields:
+      tv: { unit: "mL", decimals: 0, changes: 8s, usual: [363, 446] }
+      compliance: { unit: "mL/mbar", decimals: 1, changes: 8s, usual: [22.4, 34.3] }
+      pplat_mbar: { unit: "mbar", decimals: 0, changes: 15s, usual: [15, 21.5] }
+      etco2: { unit: "mmHg", decimals: 0, changes: 18s, usual: [32, 38] }
+      pip_mbar: { unit: "mbar", decimals: 0, changes: 20s, usual: [16.3, 25] }
+      mv: { unit: "L", decimals: 1, changes: 22s, usual: [5.15, 6.8] }
+      exp_des: { unit: "kPa", decimals: 1, changes: 27s, usual: [4.75, 5.75] }
+      insp_des: { unit: "kPa", decimals: 1, changes: 29s, usual: [5.15, 6.45] }
+      feo2: { unit: "%", decimals: 0, changes: 31s, usual: [32, 37] }
+      fio2: { unit: "%", decimals: 0, changes: 36s, usual: [37.5, 42] }
+      peep_mbar: { unit: "mbar", decimals: 0, changes: 45s, usual: [5, 6] }
+      exp_sevo: { unit: "kPa", decimals: 1, changes: 45s, usual: [1.6, 2.1] }
+      insp_sevo: { unit: "kPa", decimals: 1, changes: 53s, usual: [1.9, 2.5] }
+      mawp_mbar: { unit: "mbar", decimals: 0, changes: 2m, usual: [8, 10] }
+      rr_co2: { unit: "/min", decimals: 0, changes: 2m, usual: [13, 16] }
+      inco2: { unit: "mmHg", decimals: 0, changes: 2m, usual: [1, 1] }
+      mac: { unit: "unitless", decimals: 1, changes: 3m, usual: [0.9, 1.05] }
+      flow_o2: { unit: "mL/min", decimals: 0, changes: 24m, usual: [734, 734] }   # 9999 = "10 L/min or more" (the field has four digits)
+      flow_air: { unit: "mL/min", decimals: 0, changes: never, usual: [1266, 1266] }
+  settings:
+    after: 0.9s
+    within: 700ms
+    source: data
+    fields:
+      set_fresh_flow: { unit: "mL/min", decimals: 0, changes: never, usual: [2000, 2000] }
+      set_insp_pause: { unit: "%", decimals: 0, changes: never, usual: [10, 10] }
+      set_insp_tm: { unit: "sec", decimals: 1, changes: never, usual: [1.3, 1.6] }
+      set_inter_peep: { unit: "mbar", decimals: 0, changes: never, usual: [5, 5] }
+      set_pip: { unit: "mbar", decimals: 0, changes: never, usual: [40, 40] }
+      set_rr_ippv: { unit: "/min", decimals: 0, changes: never, usual: [13, 16] }
+      set_tv_l: { unit: "L", decimals: 2, changes: never, usual: [0.38, 0.4] }
+      set_fio2: { unit: "%", decimals: 0, changes: never, usual: [40, 50] }

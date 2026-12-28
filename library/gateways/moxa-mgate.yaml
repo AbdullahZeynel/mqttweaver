@@ -1,0 +1,12 @@
+# Industrial gateway. The serial side supports Modbus only.
+# Source: Moxa MGate 5105 manual 7.0, pp. 1-9 and 2-13 to 2-18; default settings.
+gateway: Moxa MGate 5105
+reads:      [modbus]
+send:       { when: on-change, as: json, source: manual }
+mqtt:       { keepalive: 60s, retain: false, clean_session: true, connection: persistent, source: manual }
+qos:        { value: 1, source: assumed }           # configurable: 0, 1 or 2
+status:     { enabled: false, source: manual }      # the will message is off by default
+reconnect:  { retry: 10s, source: assumed }         # not in the manual
+buffer:     { seconds: 0, source: manual }          # off by default; 128 MB with a memory card
+topic_form: { pattern: "{topic}", source: manual }  # configured by the user
+network:    { mac_prefix: "00:90:E8", source: manual }

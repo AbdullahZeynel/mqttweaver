@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use MQTTWeaver in research, please cite the software and record the commit used in your experiment."
+title: MQTTWeaver
+type: software
+version: 0.1.0
+authors:
+  - family-names: Zainel
+    given-names: Abdullah
+repository-code: "https://github.com/AbdullahZeynel/mqttweaver"
+license: AGPL-3.0-or-later
+abstract: >-
+  MQTTWeaver replays recorded sensor readings through MQTT clients in an
+  isolated network and exports packet captures and labelled MQTT messages
+  for reproducible network experiments.
+keywords:
+  - MQTT
+  - sensor data
+  - traffic replay
+  - network emulation
+  - intrusion detection
+references:
+  - type: article
+    title: "VitalDB, a high-fidelity multi-parameter vital signs database in surgical patients"
+    authors:
+      - family-names: Lee
+        given-names: Hyung-Chul
+      - family-names: Park
+        given-names: Yoonsang
+      - family-names: Yoon
+        given-names: Soo Bin
+      - family-names: Yang
+        given-names: Seong Mi
+      - family-names: Park
+        given-names: Dongnyeok
+      - family-names: Jung
+        given-names: Chul-Woo
+    journal: Scientific Data
+    volume: 9
+    start: "279"
+    year: 2022
+    doi: 10.1038/s41597-022-01411-5

@@ -1,0 +1,42 @@
+# Derived from 40 recordings of the VitalDB dataset (CC BY 4.0), see docs/devices.md.
+# changes: average time between new values (never: fewer than five per operation); usual: usual range in the middle part of an operation.
+device: GE Solar 8000M patient monitor
+rhythm: { period: 2.00s, p5: 1.99s, p95: 2.01s, double_reads: 0%, source: data }
+gaps: { per_hour: 0.7, longest: 116s, source: data }
+speaks:    { port: RS-232, starts: when-asked, source: manual }           # polled every 2 s; the monitor updates the heart rate at the same interval
+no_value:  { how: field-missing, source: data }                           # no code for missing values in 5 million readings; fields that are not measured are omitted
+commands:  { from_outside: none-found, source: manual }
+note:      The respiratory and gas fields are forwarded from the anaesthesia machine (in each of the 40 recordings, at least 99.5 % of the tidal volumes match).
+messages:
+  vitals:
+    after: 0.0s
+    within: 150ms
+    source: data
+    fields:
+      art_sbp: { unit: "mmHg", decimals: 0, changes: 3s, usual: [97.5, 135] }
+      art_dbp: { unit: "mmHg", decimals: 0, changes: 3s, usual: [52, 74.5] }
+      art_mbp: { unit: "mmHg", decimals: 0, changes: 4s, usual: [69, 99] }
+      hr: { unit: "/min", decimals: 0, changes: 7s, usual: [60, 76.4] }
+      pleth_hr: { unit: "/min", decimals: 0, changes: 7s, usual: [60.5, 76] }
+      vent_tv: { unit: "mL", decimals: 0, changes: 8s, usual: [363, 446] }
+      vent_pplat: { unit: "cmH2O", decimals: 0, changes: 15s, usual: [15, 21.5] }
+      cvp: { unit: "mmHg", decimals: 0, changes: 16s, usual: [3.5, 12] }
+      etco2: { unit: "mmHg", decimals: 0, changes: 18s, usual: [32, 38] }
+      vent_pip: { unit: "cmH2O", decimals: 0, changes: 20s, usual: [16, 26] }
+      vent_mv: { unit: "L/min", decimals: 1, changes: 22s, usual: [5.15, 6.8] }
+      gas2_expired: { unit: "%", decimals: 2, changes: 30s, usual: [3.1, 4.3] }
+      feo2: { unit: "%", decimals: 0, changes: 32s, usual: [32, 37] }
+      gas2_inspired: { unit: "%", decimals: 2, changes: 33s, usual: [3.5, 4.95] }
+      fio2: { unit: "%", decimals: 0, changes: 36s, usual: [37.5, 42] }
+      pleth_spo2: { unit: "%", decimals: 0, changes: 62s, usual: [99, 100] }
+      bt: { unit: "℃", decimals: 1, changes: 77s, usual: [35.9, 36.2] }
+      vent_mawp: { unit: "cmH2O", decimals: 0, changes: 2m, usual: [8, 10] }
+      vent_rr: { unit: "/min", decimals: 0, changes: 2m, usual: [13, 16] }
+      inco2: { unit: "mmHg", decimals: 0, changes: 2m, usual: [1, 1] }
+      rr_co2: { unit: "/min", decimals: 0, changes: 3m, usual: [13, 16] }
+      nibp_sbp: { unit: "mmHg", decimals: 0, changes: 21m, usual: [110, 128] }
+      nibp_mbp: { unit: "mmHg", decimals: 0, changes: 21m, usual: [77, 89] }
+      nibp_dbp: { unit: "mmHg", decimals: 0, changes: 22m, usual: [64, 71] }
+      vent_insp_tm: { unit: "sec", decimals: 1, changes: never, usual: [1.3, 1.6] }
+      vent_set_pcp: { unit: "cmH2O", decimals: 0, changes: never, usual: [40, 40] }
+      vent_set_tv: { unit: "mL", decimals: 0, changes: never, usual: [400, 400] }

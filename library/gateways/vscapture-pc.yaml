@@ -1,0 +1,18 @@
+# Acquisition software on a PC connected to the device.
+# The settings follow the source code of VSCaptureBISV 1.003 (commit 5adc287, github.com/xeonfusion/VSCaptureBISV); no code was copied.
+# This is confirmed for the BIS monitor only. For other devices the same settings are assumed.
+# Difference: VSCaptureBISV rounds the BIS value to an integer, this template keeps the decimal.
+gateway: VSCapture (PC)
+reads:      [any]                                   # the software implements the protocol of the device
+send:       { when: every-reading, as: template, missing: "-", source: driver,
+              template: '[{items}]',
+              item: '{"Timestamp":"{now:02-01-2006 15:04:05.000}","PhysioID":"{NAME}","Value":"{fixed}","DeviceID":"{device}"}' }
+mqtt:       { keepalive: 15s, retain: true, clean_session: true, connection: per-message, source: driver }
+qos:        { value: 1, source: driver }
+status:     { enabled: false, source: driver }
+reconnect:  { retry: 1s, source: driver }
+buffer:     { seconds: unlimited, source: driver }  # messages are kept and sent when the broker is back
+topic_form: { pattern: "{topic}/Numerics1", source: driver }
+transport:  { value: websocket, source: driver }
+client:     { id: "{guid}", source: driver }
+network:    { mac_prefix: "D4:BE:D9", ttl: 128, timestamps: false, source: assumed }   # Windows PC (Dell); the software also runs on Linux

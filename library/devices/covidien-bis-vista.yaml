@@ -1,0 +1,19 @@
+# Derived from 40 recordings of the VitalDB dataset (CC BY 4.0), see docs/devices.md.
+# changes: average time between new values (never: fewer than five per operation); usual: usual range in the middle part of an operation.
+device: Covidien BIS Vista depth-of-anaesthesia monitor
+rhythm: { period: 1.00s, p5: 1.00s, p95: 1.00s, double_reads: 0%, source: data }
+gaps: { per_hour: 0.0, longest: 1s, source: data }
+speaks:    { port: RS-232, starts: after-one-request, every: 1s, source: driver }  # streams every second after a start command
+no_value:  { how: zero, field: bis, source: data }                         # whenever bis is 0 in the 40 recordings, the signal quality is below 15 and sr, sef and totpow are missing
+commands:  { from_outside: [start, stop], source: driver }
+messages:
+  all:
+    after: 0.0s
+    source: data
+    fields:
+      sr: { unit: "%", decimals: 1, changes: 11m, usual: [0.8, 3.4] }
+      sef: { unit: "Hz", decimals: 2, changes: 1s, usual: [13.9, 16.4] }
+      bis: { unit: "unitless", decimals: 1, changes: 1s, usual: [34.2, 49] }
+      totpow: { unit: "dB", decimals: 2, changes: 1s, usual: [60.8, 63.3] }
+      emg: { unit: "dB", decimals: 2, changes: 1s, usual: [25.9, 28.2] }
+      sqi: { unit: "%", decimals: 1, changes: 4s, usual: [54.5, 100] }

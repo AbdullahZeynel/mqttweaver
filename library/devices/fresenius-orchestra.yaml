@@ -1,0 +1,27 @@
+# Derived from 35 recordings of the VitalDB dataset (CC BY 4.0), see docs/devices.md.
+# changes: average time between new values (never: fewer than five per operation); usual: usual range in the middle part of an operation.
+device: Fresenius Kabi Orchestra infusion pump
+rhythm: { period: 1.00s, p5: 0.16s, p95: 1.01s, double_reads: 11%, source: data }
+gaps: { per_hour: 0.3, longest: 18s, source: data }
+speaks:    { port: RS-232, starts: by-itself, every: 1s, source: guide }    # the interval is configured on the device
+extra:     { every: 10s, count: 2, per: target-drug, source: data }        # two additional readings per drug with a target; they contain 96 % of the rate changes
+no_value:  { how: unknown }
+commands:  { from_outside: [rate, bolus, pause, limits], source: driver }
+messages:
+  all:
+    after: 0.0s
+    within: 30ms
+    source: data
+    fields:
+      roc_vol: { unit: "mL", decimals: 3, changes: 1s, usual: [6.61, 17.6] }
+      rftn20_cp: { unit: "ng/mL", decimals: 3, changes: 1s, usual: [1.76, 3.8] }
+      ppf20_vol: { unit: "mL", decimals: 3, changes: 1s, usual: [19.3, 40.6] }
+      rftn20_vol: { unit: "mL", decimals: 3, changes: 1s, usual: [11.8, 32.3] }
+      ppf20_cp: { unit: "mcg/mL", decimals: 3, changes: 1s, usual: [3, 3.5] }
+      rftn20_ce: { unit: "ng/mL", decimals: 3, changes: 4s, usual: [2, 3.85] }
+      ppf20_ce: { unit: "mcg/mL", decimals: 3, changes: 5s, usual: [3, 3.5] }
+      ppf20_rate: { unit: "mL/hr", decimals: 3, changes: 12s, usual: [15.9, 23.7] }
+      rftn20_rate: { unit: "mL/hr", decimals: 3, changes: 13s, usual: [11.3, 24.9] }
+      rftn20_ct: { unit: "ng/mL", decimals: 3, changes: 12m, usual: [2, 3.8] }
+      ppf20_ct: { unit: "mcg/mL", decimals: 1, changes: 20m, usual: [3, 3.5] }
+      roc_rate: { unit: "mL/hr", decimals: 1, changes: never, usual: [10, 10] }

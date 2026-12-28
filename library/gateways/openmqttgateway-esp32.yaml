@@ -1,0 +1,12 @@
+# Transparent gateway: forwards each line from the serial port unchanged and cannot poll the device.
+# Suitable for devices that print JSON lines. Source: code and documentation of OpenMQTTGateway 1.9.1.
+gateway: OpenMQTTGateway (ESP32)
+reads:      [json-lines]
+send:       { when: every-reading, as: json, source: driver }   # the payload is written by the device
+mqtt:       { keepalive: 60s, retain: false, clean_session: true, connection: persistent, source: driver }
+qos:        { value: 0, source: driver }
+status:     { enabled: true, topic: "{topic}/LWT", online: online, offline: offline, retain: true, source: driver }
+reconnect:  { retry: 10s, source: driver }
+buffer:     { seconds: 0, source: driver }
+topic_form: { pattern: "{topic}/SERIALtoMQTT", source: driver }
+network:    { mac_prefix: "24:0A:C4", mss: 1436, window: 5760, sack: true, timestamps: false, window_scaling: false, ttl: 64, source: driver }

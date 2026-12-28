@@ -1,0 +1,14 @@
+# Ten minutes from one operating room: case 3329 of the open VitalDB dataset (CC BY 4.0), see README.md.
+name: operating-room
+data:
+  dir: data
+  layout: files
+  time: { unit: s }
+devices:
+  - { name: monitor, kind: ge-solar-8000m, via: esp32-pubsubclient, topic: or/1/monitor, from: "Solar8000__{FIELD}.csv", shift: { bt: -0.026s } }
+  - { name: anesthesia, kind: drager-primus, via: esp32-pubsubclient, topic: or/1/anesthesia, from: "Primus__{FIELD}.csv", shift: { set_fio2: -0.026s } }
+  - { name: bis, kind: covidien-bis-vista, via: vscapture-pc, topic: or/1/bis, from: "BIS__{FIELD}.csv" }
+  - { name: pump, kind: fresenius-orchestra, via: esp32-pubsubclient, topic: or/1/pump, from: "Orchestra__{FIELD}.csv", shift: { "*": -0.026s } }
+  - { name: vigileo, kind: edwards-vigileo, via: esp32-pubsubclient, topic: or/1/vigileo, from: "Vigileo__{FIELD}.csv" }
+listeners:
+  - { name: central-screen, topics: ["or/#"] }

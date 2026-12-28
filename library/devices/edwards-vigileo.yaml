@@ -1,0 +1,21 @@
+# Derived from 9 recordings of the VitalDB dataset (CC BY 4.0), see docs/devices.md.
+# changes: average time between new values (never: fewer than five per operation); usual: usual range in the middle part of an operation.
+device: Edwards Vigileo cardiac output monitor
+rhythm: { period: 2.00s, p5: 1.99s, p95: 2.00s, double_reads: 2%, source: data }
+gaps: { per_hour: 0.7, longest: 63s, source: data }
+speaks:    { port: RS-232, protocol: IFMout, starts: by-itself, every: 2s, source: driver }
+refresh:   { every: 20s, source: manual }
+starts_late: { after: 11m, source: data }
+no_value:  { how: unknown }
+commands:  { from_outside: unknown }
+messages:
+  all:
+    after: 0.0s
+    within: 120ms
+    source: data
+    fields:
+      svv: { unit: "%", decimals: 0, changes: 30s, usual: [4, 9] }
+      sv: { unit: "mL/beat", decimals: 0, changes: 31s, usual: [42, 61] }
+      co: { unit: "L/min", decimals: 1, changes: 33s, usual: [3.6, 4.2] }
+      svi: { unit: "mL/beat/m2", decimals: 0, changes: 35s, usual: [28, 41] }
+      ci: { unit: "L/min/m2", decimals: 1, changes: 42s, usual: [2.1, 2.8] }

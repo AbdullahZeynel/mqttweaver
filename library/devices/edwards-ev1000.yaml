@@ -1,0 +1,22 @@
+# Derived from 8 recordings of the VitalDB dataset (CC BY 4.0), see docs/devices.md.
+# changes: average time between new values (never: fewer than five per operation); usual: usual range in the middle part of an operation.
+device: Edwards EV1000 cardiac output monitor
+rhythm: { period: 2.00s, p5: 1.99s, p95: 2.00s, double_reads: 4%, source: data }
+gaps: { per_hour: 0.4, longest: 33s, source: data }
+speaks:    { port: RS-232, protocol: IFMout, starts: by-itself, every: 2s, source: guide }
+refresh:   { every: 20s, source: manual }                                 # computed from 20 s of the pressure waveform; messages in between repeat the value
+starts_late: { after: 12m, source: data }                                 # after the patient monitor; the manual gives no reason
+no_value:  { how: unknown }
+commands:  { from_outside: none-found, source: manual }
+messages:
+  all:
+    after: 0.0s
+    within: 120ms
+    source: data
+    fields:
+      svv: { unit: "%", decimals: 1, changes: 22s, usual: [4.55, 14.8] }
+      art_mbp: { unit: "mmHg", decimals: 0, changes: 28s, usual: [74, 103] }
+      sv: { unit: "mL/beat", decimals: 0, changes: 29s, usual: [48.5, 79] }
+      co: { unit: "L/min", decimals: 1, changes: 36s, usual: [3.55, 4.8] }
+      svi: { unit: "mL/beat/m2", decimals: 0, changes: 38s, usual: [29, 46.5] }
+      ci: { unit: "L/min/m2", decimals: 1, changes: 45s, usual: [2.1, 2.85] }
