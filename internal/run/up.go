@@ -25,6 +25,7 @@ import (
 	"github.com/AbdullahZeynel/mqttweaver/internal/engine"
 	"github.com/AbdullahZeynel/mqttweaver/internal/export"
 	"github.com/AbdullahZeynel/mqttweaver/internal/pcap"
+	"github.com/AbdullahZeynel/mqttweaver/internal/platform"
 )
 
 type manager struct {
@@ -329,7 +330,7 @@ func survivesLogout() bool {
 func (m *manager) keepAwake() func() {
 	c := exec.Command("systemd-inhibit", "--what=sleep", "--who=MQTTWeaver", "--why=A network is being recorded",
 		"tail", "--pid="+strconv.Itoa(os.Getpid()), "-f", "/dev/null")
-	c.SysProcAttr = &syscall.SysProcAttr{Setpgid: true} // Ctrl-C must not end it
+	c.SysProcAttr = platform.OwnGroup() // Ctrl-C must not end it
 	var why bytes.Buffer
 	c.Stderr = &why
 	err := c.Start()
@@ -340,7 +341,7 @@ func (m *manager) keepAwake() func() {
 		case err = <-ended:
 		case <-time.After(300 * time.Millisecond):
 			return func() {
-				syscall.Kill(-c.Process.Pid, syscall.SIGTERM)
+				platform.Kill(-c.Process.Pid, syscall.SIGTERM)
 				<-ended
 			}
 		}
@@ -904,6 +905,7 @@ func Modules(home string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
+	fmt.Fprintf(out, "folder:     %s\n", filepath.Join(home, "modules"))
 	c := exec.Command(binary, "plugged-in")
 	c.Stdout, c.Stderr = out, out
 	return c.Run()
@@ -916,7 +918,16 @@ func build(home string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if exe, ok := self(home); ok {
+		return exe, nil
+	}
+	if _, err := exec.LookPath("go"); err != nil {
+		return "", errors.New("Go is not installed; it compiles your modules (https://go.dev/dl)")
+	}
 	out := filepath.Join(home, "bin", "mqttweaver-device")
+	if runtime.GOOS == "windows" {
+		out += ".exe"
+	}
 	c := exec.Command("go", "build", "-trimpath", "-ldflags", "-s -w", "-o", out, "./cmd/mqttweaver")
 	c.Dir = home
 	c.Env = append(os.Environ(), "CGO_ENABLED=0")

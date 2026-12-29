@@ -18,6 +18,8 @@ import (
 	"syscall"
 	"text/tabwriter"
 
+	"golang.org/x/term"
+
 	"github.com/AbdullahZeynel/mqttweaver/device"
 	"github.com/AbdullahZeynel/mqttweaver/internal/agent"
 	"github.com/AbdullahZeynel/mqttweaver/internal/check"
@@ -29,18 +31,26 @@ import (
 
 const help = `mqttweaver: replay recorded sensor data as a live MQTT network
 
-  mqttweaver init <data> <project>   draft a project and its device templates from a dataset
-  mqttweaver plan <project>          show what would be sent, without starting a network
-  mqttweaver up <project>            start the network, record it, and shut it down at the end
-      --for 10m                      run this long (default: until the data ends)
+Run mqttweaver without a command to open the console, where the commands below
+work without the program name. Tab completes, exit or Ctrl-D leaves.
+
+Try it offline
+  mqttweaver plan operating-room     five devices of an operating room, real data
+
+Prepare and record
+  mqttweaver init <data> <project>   draft a project from a dataset
+  mqttweaver plan <project>          preview messages offline
+      --summary                      counts without payloads (plan only)
+  mqttweaver up <project>            record a network, then check the capture
+      --for 10m                      limit duration (default: until data ends)
       --from 1h  --to 2h             use this part of the data
       --record plain                 plain, encrypted or both
       --speed 60                     replay the data 60 times as fast
       --scenario file.yaml           timed commands
       --runs folder                  where run folders are created
-      --trace                        print the commands that are executed (podman, ip, tc, tcpdump)
+      --trace                        show Podman and network commands
 
-While a network is running, from another terminal:
+During a recording (in a second terminal)
   mqttweaver ps                      state of the devices
   mqttweaver set pump-1 every=20ms for=10s
   mqttweaver run pump-1 <module> strength=5 for=6m [field=temp,hum]
@@ -50,12 +60,17 @@ While a network is running, from another terminal:
   mqttweaver shell pump-1            open a shell in the device container
   (as=attack, as=fault or as=normal sets the class)
 
-  mqttweaver replay <run>            repeat a run with its settings and commands
-  mqttweaver check <run>             check a recording: values, timing, addresses, labels
+After a recording
+  mqttweaver replay <run>            repeat a run with its saved commands
+  mqttweaver check <run>             verify a recording and its labels
   mqttweaver decrypt <run>           write a plain copy of an encrypted capture
   mqttweaver export <run>            write messages.csv again
-  mqttweaver modules                 compile the modules folder and list its contents
+
+Utilities
+  mqttweaver modules                 list the modules and the folder for your own
   mqttweaver down                    remove what an interrupted run left behind
+  mqttweaver --version               print the version used in run.json
+  mqttweaver help                    show this reference
 `
 
 func main() {
@@ -67,6 +82,9 @@ func main() {
 
 func command(args []string) error {
 	if len(args) == 0 {
+		if term.IsTerminal(int(os.Stdin.Fd())) && screenFor(os.Stdout).cols > 0 {
+			return console()
+		}
 		fmt.Print(help)
 		return nil
 	}
@@ -83,12 +101,14 @@ func command(args []string) error {
 		if len(args) != 2 {
 			return errors.New("example: mqttweaver init warehouse.csv projects/warehouse")
 		}
+		screenFor(os.Stdout).heading(os.Stdout, name)
 		return learn.Init(args[0], args[1], func(f string, a ...any) { fmt.Printf(f+"\n", a...) })
 	case "plan", "up", "replay":
 		o, err := options(name, args)
 		if err != nil {
 			return err
 		}
+		screenFor(os.Stdout).heading(os.Stdout, name)
 		if name == "plan" {
 			return run.Plan(o)
 		}
@@ -125,21 +145,21 @@ func command(args []string) error {
 		return run.Shell(id, rest[0])
 	case "check":
 		if len(args) != 1 {
-			return errors.New("which run? Example: mqttweaver check projects/operating-room/runs/operating-room-20261227-141234")
+			return errors.New("which run? Example: mqttweaver check runs/operating-room-20261227-141234")
 		}
 		return checkRun(args[0])
 	case "decrypt":
 		if len(args) != 1 {
-			return errors.New("which run? Example: mqttweaver decrypt projects/operating-room/runs/operating-room-20261227-141234")
+			return errors.New("which run? Example: mqttweaver decrypt runs/operating-room-20261227-141234")
 		}
 		return run.Decrypt(args[0], os.Stdout)
 	case "export":
 		if len(args) != 1 {
-			return errors.New("which run? Example: mqttweaver export projects/operating-room/runs/operating-room-20261227-141234")
+			return errors.New("which run? Example: mqttweaver export runs/operating-room-20261227-141234")
 		}
 		return run.Export(args[0], os.Stdout)
 	case "modules": // the folder can be newer than this program, so it is compiled first
-		h, err := home()
+		h, err := run.Home()
 		if err != nil {
 			return err
 		}
@@ -150,7 +170,11 @@ func command(args []string) error {
 		return nil
 	case "down":
 		return run.Down(func(f string, a ...any) { fmt.Printf(f+"\n", a...) })
+	case "version", "--version":
+		fmt.Println("mqttweaver", run.Version)
+		return nil
 	case "help", "-h", "--help":
+		screenFor(os.Stdout).heading(os.Stdout, "help")
 		fmt.Print(help)
 		return nil
 	}
@@ -186,12 +210,15 @@ func list(s []string) string {
 }
 
 func options(name string, args []string) (run.Options, error) {
-	home, err := home()
+	home, err := run.Home()
 	o := run.Options{Home: home, Out: os.Stdout}
 	if err != nil {
 		return o, err
 	}
 	f := flag.NewFlagSet(name, flag.ContinueOnError)
+	if name == "plan" {
+		f.BoolVar(&o.Summary, "summary", false, "")
+	}
 	f.Func("for", "duration", func(s string) (err error) { o.For, err = config.ParseDuration(s); return })
 	f.StringVar(&o.From, "from", "", "")
 	f.StringVar(&o.To, "to", "", "")
@@ -224,7 +251,10 @@ func options(name string, args []string) (run.Options, error) {
 		}
 	}
 	if o.Project == "" {
-		return o, fmt.Errorf("which project? Example: mqttweaver %s projects/operating-room", name)
+		return o, fmt.Errorf("which project? Example: mqttweaver %s operating-room", name)
+	}
+	if name != "replay" {
+		o.Find()
 	}
 	return o, nil
 }
@@ -242,27 +272,6 @@ func pick(args []string) (string, []string) {
 		rest = append(rest, args[i])
 	}
 	return id, rest
-}
-
-// home returns the source folder, which contains the library and the modules
-// that `mqttweaver up` compiles.
-func home() (string, error) {
-	if h := os.Getenv("MQTTWEAVER_HOME"); h != "" {
-		return h, nil
-	}
-	exe, err := os.Executable()
-	if err != nil {
-		return "", err
-	}
-	if exe, err = filepath.EvalSymlinks(exe); err != nil {
-		return "", err
-	}
-	for d := filepath.Dir(exe); d != "/"; d = filepath.Dir(d) {
-		if _, err := os.Stat(filepath.Join(d, "library", "devices")); err == nil {
-			return d, nil
-		}
-	}
-	return "", errors.New("source folder not found; set MQTTWEAVER_HOME")
 }
 
 func ps(id string) error {

@@ -28,6 +28,7 @@ import (
 	"time"
 
 	"github.com/AbdullahZeynel/mqttweaver/internal/config"
+	"github.com/AbdullahZeynel/mqttweaver/internal/platform"
 )
 
 type Engine struct {
@@ -41,6 +42,9 @@ type Engine struct {
 }
 
 func New(run string, net config.NetworkSpec, trace io.Writer) (*Engine, error) {
+	if !platform.Records {
+		return nil, errors.New("recording needs Linux. On Windows, install and run MQTTWeaver inside WSL 2; on macOS, inside a Linux virtual machine")
+	}
 	for _, tool := range []string{"podman", "tcpdump", "ip", "tc", "ethtool", "nsenter"} {
 		if _, err := exec.LookPath(tool); err != nil {
 			return nil, fmt.Errorf("%s is not installed", tool)
@@ -57,7 +61,7 @@ func New(run string, net config.NetworkSpec, trace io.Writer) (*Engine, error) {
 
 // ownProcessGroup keeps Ctrl-C in the terminal from reaching a child process, so
 // that shutdown happens in order.
-var ownProcessGroup = &syscall.SysProcAttr{Setpgid: true}
+var ownProcessGroup = platform.OwnGroup()
 
 func (e *Engine) command(name string, args ...string) *exec.Cmd {
 	if e.Trace != nil {
@@ -324,7 +328,7 @@ func (e *Engine) Capture(file, log string) (*Capture, error) {
 			return &Capture{ended, c, f}, nil
 		}
 	}
-	syscall.Kill(-c.Process.Pid, syscall.SIGKILL)
+	platform.Kill(-c.Process.Pid, syscall.SIGKILL)
 	b, _ := os.ReadFile(log)
 	return nil, fmt.Errorf("the capture did not start: %s", strings.TrimSpace(string(b)))
 }
@@ -339,12 +343,12 @@ func (c *Capture) Stop() error {
 	// The kernel hands packets over in blocks and holds a partly filled one for up to
 	// a second. A signal sent earlier would lose the last packets of the run.
 	time.Sleep(1500 * time.Millisecond)
-	syscall.Kill(-c.PID(), syscall.SIGINT)
+	platform.Kill(-c.PID(), syscall.SIGINT)
 	select {
 	case <-c.Ended:
 		return nil
 	case <-time.After(10 * time.Second):
-		syscall.Kill(-c.PID(), syscall.SIGKILL)
+		platform.Kill(-c.PID(), syscall.SIGKILL)
 		return errors.New("tcpdump did not stop and was killed")
 	}
 }

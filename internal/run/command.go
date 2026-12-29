@@ -18,6 +18,7 @@ import (
 	"github.com/AbdullahZeynel/mqttweaver/internal/agent"
 	"github.com/AbdullahZeynel/mqttweaver/internal/config"
 	"github.com/AbdullahZeynel/mqttweaver/internal/engine"
+	"github.com/AbdullahZeynel/mqttweaver/internal/platform"
 )
 
 // parse reads a command as typed in the terminal or written in a scenario:
@@ -138,7 +139,7 @@ func lockDir(dir string) (*os.File, error) {
 	if err != nil {
 		return nil, err
 	}
-	if syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) != nil {
+	if !platform.Lock(f) {
 		f.Close()
 		return nil, nil
 	}
@@ -172,7 +173,7 @@ func Down(say func(string, ...any)) error {
 		// The PID may have been reused, so check the command line before signalling.
 		args, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", l.Capture))
 		if err == nil && l.Capture > 1 && l.Dir != "" && strings.Contains(string(args), l.Dir) {
-			syscall.Kill(-l.Capture, syscall.SIGINT)
+			platform.Kill(-l.Capture, syscall.SIGINT)
 		}
 		if l.Dir != "" {
 			saveBrokerLogs(filepath.Dir(f), l.Dir)

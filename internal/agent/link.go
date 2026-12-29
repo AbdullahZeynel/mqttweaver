@@ -17,6 +17,7 @@ import (
 	mqtt "github.com/eclipse/paho.mqtt.golang"
 
 	"github.com/AbdullahZeynel/mqttweaver/internal/config"
+	"github.com/AbdullahZeynel/mqttweaver/internal/platform"
 )
 
 // Access is how a client reaches the broker.
@@ -210,11 +211,8 @@ func dial(host string, n config.Net, conf *tls.Config) (net.Conn, error) {
 	d := net.Dialer{Timeout: 10 * time.Second, KeepAlive: -1, Control: func(_, _ string, raw syscall.RawConn) error {
 		var optErr error
 		err := raw.Control(func(fd uintptr) {
-			if n.MSS > 0 {
-				optErr = syscall.SetsockoptInt(int(fd), syscall.IPPROTO_TCP, syscall.TCP_MAXSEG, n.MSS)
-			}
-			if n.Window > 0 && optErr == nil {
-				optErr = syscall.SetsockoptInt(int(fd), syscall.IPPROTO_TCP, syscall.TCP_WINDOW_CLAMP, n.Window)
+			if n.MSS > 0 || n.Window > 0 {
+				optErr = platform.SetTCP(fd, n.MSS, n.Window)
 			}
 		})
 		return errors.Join(err, optErr)

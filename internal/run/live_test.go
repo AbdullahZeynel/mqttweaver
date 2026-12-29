@@ -274,6 +274,8 @@ func TestRunNameReservation(t *testing.T) {
 	first.Close() // as when the process exits
 	if l, _ := lockDir(a.sock); l == nil {
 		t.Error("the folder of an ended run cannot be locked")
+	} else {
+		l.Close()
 	}
 	second.Close()
 }

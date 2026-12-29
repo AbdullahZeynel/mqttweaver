@@ -25,7 +25,7 @@ import (
 )
 
 // Version of the tool, written into every run.json.
-const Version = "0.1.0"
+const Version = "0.2.0"
 
 type Options struct {
 	Project  string
@@ -38,6 +38,7 @@ type Options struct {
 	Scenario string // file; default <project>/scenario.yaml if it is there
 	Replay   string // run folder: the same data, templates, addresses and commands again
 	Trace    bool   // print the external commands
+	Summary  bool   // plan only: omit addresses, templates and payload samples
 	Out      io.Writer
 }
 
@@ -123,26 +124,34 @@ func (v *preview) Send(o agent.Outgoing) {
 func (v *preview) Log(agent.Line) {}
 
 func simulate(d *config.DeviceSpec, s *source.Stream, speed float64, length time.Duration) (*preview, error) {
+	v := &preview{}
+	if err := simulateTo(d, s, speed, length, v); err != nil {
+		return nil, err
+	}
+	return v, nil
+}
+
+// simulateTo drives the player of a device against a clock of its own.
+func simulateTo(d *config.DeviceSpec, s *source.Stream, speed float64, length time.Duration, sink agent.Sink) error {
 	next, stop := iter.Pull(s.Readings)
 	defer stop()
-	v := &preview{}
 	p, err := agent.NewPlayer(d, speed, 0, func() (*source.Reading, error) {
 		r, ok := next()
 		if !ok {
 			return nil, nil
 		}
 		return &r, nil
-	}, v)
+	}, sink)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	p.SetOnline(true)
 	for p.Next() < length.Microseconds() {
 		if err := p.Step(); err != nil {
-			return nil, err
+			return err
 		}
 	}
-	return v, nil
+	return nil
 }
 
 // Plan shows what would happen, without opening a network.
@@ -154,7 +163,11 @@ func Plan(o Options) error {
 	length := o.length(spec)
 	o.say("%s: %s, %s, will take %s", spec.Project, plural(len(spec.Devices), "device"), plural(len(spec.Listeners), "listener"), Clock(length))
 	w := tabwriter.NewWriter(o.Out, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(w, "\nDEVICE\tKIND\tVIA\tADDRESS\tREADINGS\tSKIPPED\tMESSAGES\tPER MINUTE")
+	fmt.Fprint(w, "\nDEVICE\t")
+	if !o.Summary {
+		fmt.Fprint(w, "KIND\tVIA\tADDRESS\t")
+	}
+	fmt.Fprintln(w, "READINGS\tSKIPPED\tMESSAGES\tPER MINUTE")
 	var first strings.Builder
 	total := 0
 	for i := range spec.Devices {
@@ -168,13 +181,17 @@ func Plan(o Options) error {
 		for _, k := range s.Skipped {
 			skipped += k.Missing + k.NoValue
 		}
-		via := d.Via
-		if via == "" {
-			via = "itself"
+		fmt.Fprintf(w, "%s\t", d.Name)
+		if !o.Summary {
+			via := d.Via
+			if via == "" {
+				via = "itself"
+			}
+			fmt.Fprintf(w, "%s\t%s\t%s\t", d.Kind, via, d.IP)
+			fmt.Fprintf(&first, "\n%s, first messages:\n  %s\n", d.Name, strings.Join(v.first, "\n  "))
 		}
-		fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%d\t%d\t%d\t%.0f\n", d.Name, d.Kind, via, d.IP, s.Len(), skipped, v.sent, float64(v.sent)/length.Minutes())
+		fmt.Fprintf(w, "%d\t%d\t%d\t%.0f\n", s.Len(), skipped, v.sent, float64(v.sent)/length.Minutes())
 		total += v.sent
-		fmt.Fprintf(&first, "\n%s, first messages:\n  %s\n", d.Name, strings.Join(v.first, "\n  "))
 	}
 	w.Flush()
 	o.say("%s\n%d messages in all.", first.String(), total)
