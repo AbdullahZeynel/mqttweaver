@@ -23,7 +23,9 @@ sensor data ──► project.yaml ──► mqttweaver up
 | `device` | API for modules, programs and behaviours |
 | `library/devices`, `library/gateways` | included templates |
 | `modules` | user code, compiled into the program |
+| `embed.go` | carries the source folder inside the program, so that an installed copy needs no checkout |
 | `projects/<name>` | one folder per dataset: data, `project.yaml`, optionally `scenario.yaml` and its own `library/` |
+| `internal/platform` | the system calls of a recording, with stand-ins outside Linux |
 | `internal/config` | templates and projects, resolved into `run.json` |
 | `internal/source` | reads the data and groups it into readings |
 | `internal/gate` | send rule of a gateway: which readings become messages, and their payload |

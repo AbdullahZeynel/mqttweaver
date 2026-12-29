@@ -141,14 +141,14 @@ A behaviour can only select recorded readings. It must be deterministic: no rand
 ## Trying a module
 
 ```bash
-bin/mqttweaver modules                          # compiles this folder and lists its contents and its path
-bin/mqttweaver up projects/operating-room --for 1m
+mqttweaver modules                          # compiles this folder and lists its contents and its path
+mqttweaver up operating-room --for 1m
 ```
 
 While it is recording, from a second terminal:
 
 ```bash
-bin/mqttweaver run monitor my-module strength=2 for=20s
+mqttweaver run monitor my-module strength=2 for=20s
 ```
 
 Afterwards `messages.csv` contains the original value (`original`) next to the value that was sent (`payload`), and `attack` is 1 for the changed messages.

@@ -1,0 +1,66 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - run: go mod verify
+      - run: go vet ./...
+      - run: go test ./...
+
+  # Install the way a user does, then plan the example from an empty folder.
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: linux/amd64 }
+          - { os: macos-latest, target: darwin/arm64 }
+          - { os: windows-latest, target: windows/amd64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      MQTTWEAVER_DOWNLOAD: http://127.0.0.1:8765
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - run: go test ./cmd/... ./internal/config ./internal/source ./internal/run ./internal/export
+      - run: sh scripts/build.sh ${{ matrix.target }}
+        shell: bash
+      - name: Install and run on Linux and macOS
+        if: runner.os != 'Windows'
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist &
+          sleep 2
+          sh install.sh
+          cd "$(mktemp -d)"
+          ~/.local/bin/mqttweaver plan operating-room --summary
+      - name: Install and run on Windows
+        if: runner.os == 'Windows'
+        run: |
+          $server = Start-Process python -ArgumentList '-m','http.server','8765','--bind','127.0.0.1','--directory','dist' -PassThru
+          Start-Sleep 3
+          ./install.ps1
+          Stop-Process $server.Id
+          Set-Location $env:TEMP
+          & "$env:LOCALAPPDATA\Programs\mqttweaver\mqttweaver.exe" plan operating-room --summary
+          if ($LASTEXITCODE) { exit 1 }

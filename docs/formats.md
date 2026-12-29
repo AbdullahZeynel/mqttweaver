@@ -84,10 +84,10 @@ runs/<project>-<YYYYMMDD-HHMMSS>/   (-2 is appended for a second run in the same
 `run.json`, shortened to one device:
 
 ```json
-{"run":"operating-room-20261229-150045","project":"operating-room","tool":"0.1.0","engine":"podman 6.2.1",
+{"run":"operating-room-20261229-150045","project":"operating-room","tool":"0.2.0","engine":"podman 6.2.1",
  "start_us":1798545654479949,"end_us":1798545744479949,"speed":1,"seed":1,"spread_us":5000000,
  "window":{"from_us":225000,"to_us":90225000},
- "data":{"dir":"/home/user/mqttweaver/projects/operating-room/data","layout":"files","delimiter":",","time":{"unit":"s","merge_us":15000},"missing":[]},
+ "data":{"dir":"/home/user/.local/share/mqttweaver/0.2.0/projects/operating-room/data","layout":"files","delimiter":",","time":{"unit":"s","merge_us":15000},"missing":[]},
  "network":{"name":"mqttweaver-operating-room-20261229-150045","bridge":"mqwea65d2ac","subnet":"10.77.0.0/24","mtu":1500},
  "broker":{"image":"docker.io/library/eclipse-mosquitto:2.1.2-alpine","ip":"10.77.0.2","mac":"02:00:00:0a:03:fb","port":1883,"ws_port":9001,"tls":false,"login":"password","acl":"open"},
  "record":"plain",

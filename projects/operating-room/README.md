@@ -2,10 +2,10 @@
 
 These are real measurements: ten minutes from an operation in [VitalDB](https://vitaldb.net), an open dataset of surgical patients. [The project](project.yaml) uses the [device templates](../../docs/devices.md) that come with MQTTWeaver. The devices did not speak MQTT in the hospital. The gateways, topics and addresses are assumptions.
 
-Run these commands from the repository root after building MQTTWeaver.
+The example comes with the program, so these commands work in any folder after [installing MQTTWeaver](../../README.md#install).
 
 ```sh
-bin/mqttweaver plan projects/operating-room
+mqttweaver plan operating-room --summary
 ```
 
 ```text
@@ -38,7 +38,7 @@ Save this as `bias.yaml`:
 ```
 
 ```sh
-bin/mqttweaver up projects/operating-room --for 90s --scenario bias.yaml
+mqttweaver up operating-room --for 90s --scenario bias.yaml
 ```
 
 The mean arterial pressure in `messages.csv`, with times rounded to seconds:
