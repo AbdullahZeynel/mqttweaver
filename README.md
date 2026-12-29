@@ -12,6 +12,11 @@
   <a href="CITATION.cff">Cite</a>
 </p>
 
+<p align="center">
+  <a href="https://mqttweaver.abdullahzeynel.dev">Website and video</a> ·
+  <a href="https://doi.org/10.5281/zenodo.25755595">doi:10.5281/zenodo.25755595</a>
+</p>
+
 MQTTWeaver replays CSV measurements through real MQTT 3.1.1 clients on an isolated Linux network. Each device runs in its own rootless Podman container with its own IP address, MAC address and connection to Eclipse Mosquitto.
 
 Use it to evaluate an intrusion detector against known events. Introduce a fault or change a reading during replay, then compare what went over the wire with what the device would have sent without the intervention.
