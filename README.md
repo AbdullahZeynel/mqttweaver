@@ -90,7 +90,7 @@ At the end, MQTTWeaver shuts down the network, exports the packets and independe
 
 ## Dataset
 
-[Gazi-MQTT-2026](https://huggingface.co/datasets/gazisiber/gazi-mqtt-2026) was recorded with MQTTWeaver 0.1.0: labelled traffic of three simulated hospital networks, 36 hours in all, with measurements from 282 operations in VitalDB ([doi:10.57967/hf/12862](https://doi.org/10.57967/hf/12862), CC BY 4.0).
+[Gazi-MQTT-2026](https://huggingface.co/datasets/gazisiber/gazi-mqtt-2026) was recorded with MQTTWeaver 0.1.0: labelled traffic of three simulated hospital networks, 36 hours in all, with measurements from 282 operations in VitalDB ([doi:10.57967/hf/12863](https://doi.org/10.57967/hf/12863), CC BY 4.0).
 
 ## Commands and attacks
 
